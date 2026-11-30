@@ -100,9 +100,25 @@ fetch("/api/claude").then(r=>r.ok?r.json():null).then(info=>{
     }};
     canImages=true;photoInput.accept="image/jpeg,image/png,image/webp,image/gif";
   }
-  photoTab.setAttribute("aria-disabled",canImages?"false":"true");photoTab.title=canImages?"":"Photo reading isn't switched on yet";
+  photoTab.setAttribute("aria-disabled","false");photoTab.title="";
   render();
-}).catch(()=>{photoTab.setAttribute("aria-disabled","true");});
+}).catch(()=>{});
+/* Free photo import: the phone's own text reader, then Paste a list */
+const pasteNow=document.createElement("button");pasteNow.className="btn primary";pasteNow.type="button";pasteNow.textContent="Paste the list";pasteNow.hidden=true;
+$("photoActions").prepend(pasteNow);
+pasteNow.addEventListener("click",()=>{pasteNow.hidden=true;openPaste(true);});
+$("photoMsg").style.whiteSpace="pre-line";
+photoTab.addEventListener("click",e=>{
+  if(canImages)return;
+  e.stopImmediatePropagation();e.preventDefault();
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  const android=/Android/.test(navigator.userAgent);
+  const steps=ios?"1. Open the photo of your list in Photos.\n2. Tap the Live Text button (the little square with lines) at the bottom right.\n3. Tap Copy All.\n4. Come back here and tap Paste the list."
+    :android?"1. Open the photo of your list in Google Photos.\n2. Tap Lens, then Text, then Select all, then Copy.\n3. Come back here and tap Paste the list."
+    :"1. Open the photo with your phone's text reader (Live Text on iPhone, Google Lens on Android) and copy the text.\n2. Come back here and tap Paste the list.";
+  openPaste(false);photoState(false,steps+"\n\nI'll sort everything into sections for you.","Copy the text from your photo");
+  pasteNow.hidden=false;
+},true);
 if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(()=>{});}
 })();
 </script>
