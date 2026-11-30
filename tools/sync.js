@@ -106,6 +106,8 @@ fetch("/api/claude").then(r=>r.ok?r.json():null).then(info=>{
 /* Free photo import: the phone's own text reader, then Paste a list */
 const pasteNow=document.createElement("button");pasteNow.className="btn primary";pasteNow.type="button";pasteNow.textContent="Paste the list";pasteNow.hidden=true;
 $("photoActions").prepend(pasteNow);
+const claudeLink=document.createElement("a");claudeLink.className="btn";claudeLink.href="https://claude.ai/artifact/DiqWPz55QFirtHQqQahZnw";claudeLink.target="_blank";claudeLink.rel="noopener";claudeLink.textContent="Open the Claude version";claudeLink.hidden=true;claudeLink.style.textDecoration="none";claudeLink.style.color="inherit";
+pasteNow.after(claudeLink);
 pasteNow.addEventListener("click",()=>{pasteNow.hidden=true;openPaste(true);});
 $("photoMsg").style.whiteSpace="pre-line";
 photoTab.addEventListener("click",e=>{
@@ -116,8 +118,8 @@ photoTab.addEventListener("click",e=>{
   const steps=ios?"1. Open the photo of your list in Photos.\n2. Tap the Live Text button (the little square with lines) at the bottom right.\n3. Tap Copy All.\n4. Come back here and tap Paste the list."
     :android?"1. Open the photo of your list in Google Photos.\n2. Tap Lens, then Text, then Select all, then Copy.\n3. Come back here and tap Paste the list."
     :"1. Open the photo with your phone's text reader (Live Text on iPhone, Google Lens on Android) and copy the text.\n2. Come back here and tap Paste the list.";
-  openPaste(false);photoState(false,steps+"\n\nI'll sort everything into sections for you.","Copy the text from your photo");
-  pasteNow.hidden=false;
+  openPaste(false);photoState(false,steps+"\n\nI'll sort everything into sections for you.\n\nMessy handwriting? Open the Claude version, use its Photo of a list, tap Copy list there, then come back and tap Paste the list.","Copy the text from your photo");
+  pasteNow.hidden=false;claudeLink.hidden=false;
 },true);
 if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(()=>{});}
 })();

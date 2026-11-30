@@ -335,7 +335,7 @@ ul{list-style:none;margin:0;padding:0}
       <button class="btn" id="clearDone" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>Clear checked</button>
       <button class="btn warn" id="wipe" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v6h6"/><path d="M5.5 15a8 8 0 1 0 1.9-8.3L4 10"/></svg><span class="lbl">Start fresh</span></button>
     </div>
-    <span class="status"><span id="status" aria-live="polite"></span> · app 2</span>
+    <span class="status"><span id="status" aria-live="polite"></span> · app 3</span>
   </div>
 </div>
 <div class="toast" id="toast" hidden role="status"><span id="toastMsg"></span><button id="toastUndo" type="button" hidden>Undo</button></div>
@@ -444,6 +444,7 @@ function splitList(text){
   for(const line of String(text).split(/\r?\n/)){
     const h=headingCat(line);
     if(h){forced=h;continue;}
+    if(/^\s*(groceries|grocery list|shopping list|shopping)\s*:?\s*$/i.test(line))continue;
     if(!line.trim()){continue;}
     for(const part of line.split(/[,;]/)){
       const p=parseLine(part);
@@ -745,7 +746,7 @@ $("wipe").addEventListener("click",e=>{
 });
 $("copyBtn").addEventListener("click",()=>{
   const lines=["Groceries"];let n=0;
-  for(const c of CATS){const its=state.items.filter(i=>i.cat===c.id&&!i.done);if(!its.length)continue;lines.push("",c.label);for(const i of its){lines.push("- "+(i.qty?i.qty+" ":"")+i.name);n++;}}
+  for(const c of CATS){const its=state.items.filter(i=>i.cat===c.id&&!i.done);if(!its.length)continue;lines.push("",c.label+":");for(const i of its){lines.push("- "+(i.qty?i.qty+" ":"")+i.name);n++;}}
   if(!n){toast("There's nothing left to copy.");return;}
   const text=lines.join("\n");
   const fallback=()=>{const ta=el("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";document.body.append(ta);ta.select();let ok=false;try{ok=document.execCommand("copy");}catch(e){}ta.remove();toast(ok?"Copied "+n+" items":"Couldn't copy here. Your browser blocked it.");};
@@ -877,6 +878,8 @@ fetch("/api/claude").then(r=>r.ok?r.json():null).then(info=>{
 /* Free photo import: the phone's own text reader, then Paste a list */
 const pasteNow=document.createElement("button");pasteNow.className="btn primary";pasteNow.type="button";pasteNow.textContent="Paste the list";pasteNow.hidden=true;
 $("photoActions").prepend(pasteNow);
+const claudeLink=document.createElement("a");claudeLink.className="btn";claudeLink.href="https://claude.ai/artifact/DiqWPz55QFirtHQqQahZnw";claudeLink.target="_blank";claudeLink.rel="noopener";claudeLink.textContent="Open the Claude version";claudeLink.hidden=true;claudeLink.style.textDecoration="none";claudeLink.style.color="inherit";
+pasteNow.after(claudeLink);
 pasteNow.addEventListener("click",()=>{pasteNow.hidden=true;openPaste(true);});
 $("photoMsg").style.whiteSpace="pre-line";
 photoTab.addEventListener("click",e=>{
@@ -887,8 +890,8 @@ photoTab.addEventListener("click",e=>{
   const steps=ios?"1. Open the photo of your list in Photos.\n2. Tap the Live Text button (the little square with lines) at the bottom right.\n3. Tap Copy All.\n4. Come back here and tap Paste the list."
     :android?"1. Open the photo of your list in Google Photos.\n2. Tap Lens, then Text, then Select all, then Copy.\n3. Come back here and tap Paste the list."
     :"1. Open the photo with your phone's text reader (Live Text on iPhone, Google Lens on Android) and copy the text.\n2. Come back here and tap Paste the list.";
-  openPaste(false);photoState(false,steps+"\n\nI'll sort everything into sections for you.","Copy the text from your photo");
-  pasteNow.hidden=false;
+  openPaste(false);photoState(false,steps+"\n\nI'll sort everything into sections for you.\n\nMessy handwriting? Open the Claude version, use its Photo of a list, tap Copy list there, then come back and tap Paste the list.","Copy the text from your photo");
+  pasteNow.hidden=false;claudeLink.hidden=false;
 },true);
 if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(()=>{});}
 })();

@@ -1,5 +1,5 @@
 // Keeps the app opening without a connection. The list itself syncs through the page.
-const CACHE = "shopping-v2";
+const CACHE = "shopping-v3";
 const SHELL = ["/", "/index.html", "/manifest.webmanifest", "/icons/icon-192.png",
   "/img/pad.webp", "/img/quartz.jpg", "/img/clip.webp",
   "/img/note-yellow.webp", "/img/note-pink.webp", "/img/note-blue.webp", "/img/note-green.webp", "/img/note-orange.webp"];

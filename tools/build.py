@@ -34,7 +34,7 @@ a='<button class="btn" id="copyBtn" type="button">'
 assert s.count(a)==1
 s=s.replace(a,'<button class="btn" id="shareBtn" type="button">'+ic+'Share with partner</button>\n      '+a)
 s=s.replace('#copyBtn{--img:url("img/note-yellow.webp")','#shareBtn{--img:url("img/note-blue.webp");--r:1deg}\n#copyBtn{--img:url("img/note-yellow.webp")')
-s=re.sub(r"· version \d+","· app 2",s)
+s=re.sub(r"· version \d+","· app 3",s)
 os.makedirs(OUT,exist_ok=True)
 open(os.path.join(OUT,'index.html'),'w').write(s)
 for f in ['pad.webp','quartz.jpg','clip.webp']+[f'note-{c}.webp' for c in ['yellow','pink','blue','green','orange']]:
